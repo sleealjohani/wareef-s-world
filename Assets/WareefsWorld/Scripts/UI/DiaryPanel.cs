@@ -167,8 +167,9 @@ namespace WareefsWorld.UI
         // On close, always lock the repository and disarm the shield.
         private void OnDisable()
         {
+            if (_ctx == null) return; // disabled before Configure ran
             _ctx.Diary.Lock();
-            _ctx?.PrivacyShield.SetArmed(false);
+            _ctx.PrivacyShield.SetArmed(false);
         }
     }
 }

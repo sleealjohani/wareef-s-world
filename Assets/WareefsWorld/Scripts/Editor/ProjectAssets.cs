@@ -31,11 +31,48 @@ namespace WareefsWorld.Editor
         [MenuItem("Wareef/Generate Project Assets")]
         public static void GenerateAll()
         {
+            EnsureTmpEssentials();
             EnsureUrp();
             EnsureBuildScene();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[ProjectAssets] Generation complete.");
+        }
+
+        /// <summary>
+        /// Import TextMeshPro's essential resources if they're missing, so UI text renders on a fresh
+        /// clone instead of appearing blank (TMP needs its default font asset imported once).
+        /// </summary>
+        /// <remarks>
+        /// Best-effort and non-fatal: if the package path differs across TMP versions, this logs and
+        /// moves on rather than failing the build. The resources are imported silently (no dialog) so it
+        /// works in batchmode/CI. If the default font ever ends up missing on device, this is the knob.
+        /// </remarks>
+        public static void EnsureTmpEssentials()
+        {
+            const string marker = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
+            if (File.Exists(marker)) return;
+
+            string[] candidates =
+            {
+                "Packages/com.unity.textmeshpro/Package Resources/TMP Essential Resources.unitypackage",
+                "Packages/com.unity.ugui/Package Resources/TMP Essential Resources.unitypackage",
+            };
+            foreach (var path in candidates)
+            {
+                if (!File.Exists(path)) continue;
+                try
+                {
+                    AssetDatabase.ImportPackage(path, interactive: false);
+                    Debug.Log($"[ProjectAssets] Imported TMP essentials from {path}.");
+                    return;
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogWarning($"[ProjectAssets] TMP essentials import failed ({path}): {e.Message}");
+                }
+            }
+            Debug.LogWarning("[ProjectAssets] TMP essentials not found — import via Window ▸ TextMeshPro once if UI text is blank.");
         }
 
         /// <summary>Create and assign the URP pipeline asset if it does not already exist.</summary>
@@ -52,11 +89,10 @@ namespace WareefsWorld.Editor
 
                 pipeline = UniversalRenderPipelineAsset.Create(rendererData);
                 pipeline.name = "WareefURP";
-                // A 5 m room: keep shadows tight so the cascade budget isn't wasted on empty distance.
-                pipeline.shadowDistance = 12f;
-                pipeline.supportsHDR = true;
-                pipeline.msaaSampleCount = 2;
                 AssetDatabase.CreateAsset(pipeline, UrpAssetPath);
+                // Tuning (tight shadow distance, MSAA 2x, HDR) is applied by the rendering work package
+                // via the URP asset's serialized properties / inspector — kept off the creation path
+                // here so this generator stays compatible across URP minor versions.
             }
 
             GraphicsSettings.defaultRenderPipeline = pipeline;

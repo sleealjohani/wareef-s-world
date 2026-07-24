@@ -39,7 +39,6 @@ namespace WareefsWorld.UI
             tmp.fontSize = t.Scaled(pt);
             tmp.color = color;
             tmp.alignment = align;
-            tmp.enableWordWrapping = true;
             tmp.raycastTarget = false;
             return tmp;
         }

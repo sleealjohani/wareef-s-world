@@ -46,6 +46,7 @@ namespace WareefsWorld.Editor
             try
             {
                 ApplyVersionFromEnv();
+                ProjectAssets.EnsureTmpEssentials();
                 ProjectAssets.EnsureUrp();
                 ProjectAssets.EnsureBuildScene();
 
