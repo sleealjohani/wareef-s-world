@@ -40,17 +40,17 @@ namespace WareefsWorld.Data
         /// The comparison is on whole UTC days, which is why we store the day's start ticks rather
         /// than a full timestamp — two sessions on the same calendar day must not double-count, and
         /// a gap of exactly one day must continue the streak across month and year boundaries
-        /// (Dec 31 → Jan 1, Feb 28 → Mar 1). <see cref="DateOnly.DayNumber"/> gives us a monotonic
+        /// (Dec 31 → Jan 1, Feb 28 → Mar 1). <see cref="DayMath.DayNumber"/> gives us a monotonic
         /// day index that makes "yesterday" a simple <c>-1</c> regardless of month length.
         /// </remarks>
         public void RegisterActivity(DateTime dayUtc)
         {
-            var today = DateOnly.FromDateTime(dayUtc.ToUniversalTime());
+            DateTime today = dayUtc.ToUniversalTime().Date;
 
             if (LastActiveDayUtcTicks != 0)
             {
-                var last = DateOnly.FromDateTime(new DateTime(LastActiveDayUtcTicks, DateTimeKind.Utc));
-                int gap = today.DayNumber - last.DayNumber;
+                var last = new DateTime(LastActiveDayUtcTicks, DateTimeKind.Utc);
+                int gap = DayMath.DaysBetween(last, today);
 
                 if (gap == 0) return;              // already counted today
                 if (gap == 1) CurrentStreakDays++; // consecutive day continues the streak
@@ -64,8 +64,7 @@ namespace WareefsWorld.Data
             LongestStreakDays = Math.Max(LongestStreakDays, CurrentStreakDays);
 
             // Persist the start-of-day so same-day re-entry is idempotent.
-            var startOfDay = today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-            LastActiveDayUtcTicks = startOfDay.Ticks;
+            LastActiveDayUtcTicks = today.Ticks;
         }
     }
 }

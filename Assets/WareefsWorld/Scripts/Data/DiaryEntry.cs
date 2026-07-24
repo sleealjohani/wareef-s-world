@@ -43,6 +43,8 @@ namespace WareefsWorld.Data
         }
 
         public DateTime TimestampUtc => new(TimestampUtcTicks, DateTimeKind.Utc);
-        public DateOnly DateUtc => DateOnly.FromDateTime(TimestampUtc);
+
+        /// <summary>The UTC calendar day (time stripped). Used to group and order the trend chart.</summary>
+        public DateTime DateUtc => TimestampUtc.Date;
     }
 }

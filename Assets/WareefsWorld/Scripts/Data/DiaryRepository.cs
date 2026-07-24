@@ -10,10 +10,10 @@ namespace WareefsWorld.Data
     /// <summary>A single day's average mood, for the trend chart.</summary>
     public readonly struct MoodPoint
     {
-        public readonly DateOnly Day;
+        public readonly DateTime Day; // UTC calendar day (time stripped)
         public readonly float Average; // 1..5, the Mood scale
         public readonly int Count;
-        public MoodPoint(DateOnly day, float average, int count)
+        public MoodPoint(DateTime day, float average, int count)
         {
             Day = day;
             Average = average;
@@ -146,11 +146,11 @@ namespace WareefsWorld.Data
         /// </summary>
         public IReadOnlyList<MoodPoint> MoodTrend(int days, DateTime nowUtc)
         {
-            var cutoff = DateOnly.FromDateTime(nowUtc.ToUniversalTime()).AddDays(-(days - 1));
+            DateTime cutoff = nowUtc.ToUniversalTime().Date.AddDays(-(days - 1));
             return _entries
                 .Where(e => e.DateUtc >= cutoff)
                 .GroupBy(e => e.DateUtc)
-                .OrderBy(g => g.Key.DayNumber)
+                .OrderBy(g => g.Key)
                 .Select(g => new MoodPoint(g.Key, (float)g.Average(e => (int)e.Mood), g.Count()))
                 .ToList();
         }

@@ -1,0 +1,21 @@
+{
+    "name": "WareefsWorld.Gameplay",
+    "rootNamespace": "WareefsWorld.Gameplay",
+    "references": [
+        "WareefsWorld.Core",
+        "WareefsWorld.Data",
+        "WareefsWorld.Platform",
+        "Unity.Cinemachine",
+        "Unity.AI.Navigation",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
