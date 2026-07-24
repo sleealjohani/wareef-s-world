@@ -1,0 +1,16 @@
+{
+    "name": "WareefsWorld.Platform",
+    "rootNamespace": "WareefsWorld.Platform",
+    "references": [
+        "WareefsWorld.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,48 @@
+# Unity generated
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# Build output (IPA / Xcode)
+/build-output/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Asset meta files should NOT be ignored — Unity requires them.
+# (No !*.meta exception needed; nothing above ignores .meta.)
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.sln
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+
+# Unity crashes
+sysinfo.txt
+crashlytics-build.properties
+
+# Package manager
+/Packages/packages-lock.json.bak
