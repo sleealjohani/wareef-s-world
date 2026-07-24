@@ -21,11 +21,11 @@ namespace WareefsWorld.UI
         [Header("Colour — warm, cozy, notebook-like")]
         public Color Surface = Hex("F5ECE2");     // warm paper
         public Color SurfaceRaised = Hex("FFFBF5"); // lifted card
-        public Color Ink = Hex("3A322C");         // primary text (contrast 8.9:1 on Surface)
-        public Color InkSoft = Hex("6B5E52");     // secondary text (contrast 4.7:1 on Surface)
-        public Color Accent = Hex("C97B84");      // dusty rose
+        public Color Ink = Hex("3A322C");         // primary text (contrast ~10.8:1 on Surface)
+        public Color InkSoft = Hex("6B5E52");     // secondary text (contrast ~5.4:1 on Surface)
+        public Color Accent = Hex("A34A57");      // deep dusty rose — white text clears AA (~5.7:1)
         public Color AccentInk = Hex("FFFFFF");   // text on accent
-        public Color Success = Hex("6E8B6A");     // muted sage
+        public Color Success = Hex("4F6B4C");     // deep sage — white text clears AA (~5.9:1)
 
         [Header("Spacing scale (px @1x)")]
         public float Space1 = 4f;

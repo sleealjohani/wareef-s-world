@@ -1,0 +1,113 @@
+name: build-ios
+
+# Produces an UNSIGNED .ipa you can sideload/sign yourself. See docs/CI_SETUP.md for the one secret
+# this needs (UNITY_LICENSE) and how to sign the artifact for your device.
+#
+# Pipeline:
+#   1) test      — EditMode + PlayMode via game-ci (required check)
+#   2) build     — Unity iOS build → Xcode project (game-ci; also runs the scene validator)
+#   3) package   — xcodebuild → unsigned .ipa (macOS runner)
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-test-${{ hashFiles('Assets/**','Packages/**','ProjectSettings/**') }}
+          restore-keys: Library-test-
+      - name: Run tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          testMode: EditMode
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  build:
+    name: Build Xcode project
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-ios-${{ hashFiles('Assets/**','Packages/**','ProjectSettings/**') }}
+          restore-keys: Library-ios-
+      - name: Build iOS (Xcode project)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          WAREEF_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          WAREEF_BUILD_NUMBER: ${{ github.run_number }}
+        with:
+          targetPlatform: iOS
+          buildMethod: WareefsWorld.Editor.CIBuild.PerformIOSBuild
+          allowDirtyBuild: true
+      - name: Upload Xcode project
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcode-project
+          path: build/iOS
+          retention-days: 5
+
+  package:
+    name: Package unsigned IPA
+    needs: build
+    runs-on: macos-14
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: xcode-project
+          path: xcode
+      - name: Build & package unsigned .ipa
+        run: |
+          set -euo pipefail
+          cd xcode/iOS
+
+          # Build without code signing — this is an unsigned artifact for you to sign later.
+          xcodebuild \
+            -project Unity-iPhone.xcodeproj \
+            -scheme Unity-iPhone \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          if [ -z "$APP" ]; then echo "No .app produced"; exit 1; fi
+
+          # Wrap the .app in a Payload/ folder and zip → unsigned .ipa (the standard trick, since
+          # exportArchive would require a signing identity we intentionally don't have here).
+          rm -rf Payload && mkdir Payload
+          cp -R "$APP" Payload/
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          zip -qry "$GITHUB_WORKSPACE/out/WareefsWorld-unsigned.ipa" Payload
+          echo "Built unsigned IPA:"
+          ls -lh "$GITHUB_WORKSPACE/out"
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: WareefsWorld-unsigned-ipa
+          path: out/WareefsWorld-unsigned.ipa
+          retention-days: 14

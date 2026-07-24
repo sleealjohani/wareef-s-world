@@ -91,6 +91,25 @@ namespace WareefsWorld.Editor
             }
         }
 
+        /// <summary>
+        /// Validate every scene in build settings without exiting the editor. Used by the build so a
+        /// broken reference fails the build (and CI) rather than shipping. Falls back to open scenes
+        /// when the build list is empty (a procedural game may ship a near-empty scene).
+        /// </summary>
+        public static List<ValidationIssue> ValidateBuildScenes()
+        {
+            var paths = ScenesInBuild();
+            if (paths.Count == 0) return ValidateOpenScenes();
+
+            var all = new List<ValidationIssue>();
+            foreach (var path in paths)
+            {
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                all.AddRange(ValidateScene(scene));
+            }
+            return all;
+        }
+
         public static List<ValidationIssue> ValidateOpenScenes()
         {
             var all = new List<ValidationIssue>();

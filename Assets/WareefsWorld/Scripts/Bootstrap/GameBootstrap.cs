@@ -77,6 +77,9 @@ namespace WareefsWorld.Bootstrap
 
             _theme = ThemeDefaults.Create();
 
+            // --- Lighting (runtime placeholder; the rendering work bakes GI and places real lamps) ---
+            SpawnLighting();
+
             // --- Room ---
             var builder = new RoomBuilder();
             RoomHandles room = builder.Build();
@@ -108,6 +111,23 @@ namespace WareefsWorld.Bootstrap
             QualitySettings.vSyncCount = 0;         // vSync would pin us to the display's 60; we want 30
             Application.targetFrameRate = TargetFps;
             Log.Minimum = LogLevel.Info;
+        }
+
+        private void SpawnLighting()
+        {
+            // A single warm key light so the grey-box room reads with soft shadows. Without a light,
+            // URP-lit surfaces render black — this guarantees the room is visible before GI is baked.
+            var go = new GameObject("Sun", typeof(Light));
+            var light = go.GetComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = new Color(1f, 0.96f, 0.9f); // warm daylight through the window
+            light.intensity = 1.1f;
+            light.shadows = LightShadows.Soft;
+            go.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
+
+            // A gentle warm ambient so shadowed sides aren't crushed to black.
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.55f, 0.52f, 0.5f);
         }
 
         private PlayerController SpawnCharacter()
