@@ -1,0 +1,38 @@
+# Unity + Git LFS configuration.
+# Text assets Unity needs to merge stay as text; heavy binary art tracked via LFS.
+
+* text=auto
+
+# Unity source / config — force LF, treat as text
+*.cs text diff=csharp eol=lf
+*.shader text eol=lf
+*.hlsl text eol=lf
+*.cginc text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.yml text eol=lf
+*.asmdef text eol=lf
+*.asmref text eol=lf
+
+# Unity serialized assets — text (ForceText serialization) but merge with UnityYAMLMerge
+*.unity   merge=unityyamlmerge eol=lf
+*.prefab  merge=unityyamlmerge eol=lf
+*.asset   merge=unityyamlmerge eol=lf
+*.mat     merge=unityyamlmerge eol=lf
+*.anim    merge=unityyamlmerge eol=lf
+*.controller merge=unityyamlmerge eol=lf
+*.meta    merge=unityyamlmerge eol=lf
+
+# Binary art — Git LFS (an artist will add these; placeholders are procedural for now)
+*.fbx    filter=lfs diff=lfs merge=lfs -text
+*.png    filter=lfs diff=lfs merge=lfs -text
+*.jpg    filter=lfs diff=lfs merge=lfs -text
+*.tga    filter=lfs diff=lfs merge=lfs -text
+*.psd    filter=lfs diff=lfs merge=lfs -text
+*.wav    filter=lfs diff=lfs merge=lfs -text
+*.mp3    filter=lfs diff=lfs merge=lfs -text
+*.ogg    filter=lfs diff=lfs merge=lfs -text
+*.ttf    filter=lfs diff=lfs merge=lfs -text
+*.otf    filter=lfs diff=lfs merge=lfs -text
+*.anim.bin filter=lfs diff=lfs merge=lfs -text
